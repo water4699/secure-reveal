@@ -153,20 +153,6 @@ export function CreateSurvey({ onSurveyCreated }: CreateSurveyProps) {
     color: type === 'error' ? '#991b1b' : '#166534'
   });
 
-  const questionBoxStyle: React.CSSProperties = {
-    background: '#f9fafb',
-    padding: '16px',
-    borderRadius: '8px',
-    border: '1px solid #e5e7eb',
-    marginTop: '8px'
-  };
-
-  const questionStyle: React.CSSProperties = {
-    margin: '8px 0',
-    color: '#4b5563',
-    fontSize: '14px',
-    lineHeight: '1.6'
-  };
 
   return (
     <div style={containerStyle}>

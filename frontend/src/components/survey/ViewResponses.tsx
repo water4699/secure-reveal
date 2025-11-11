@@ -72,9 +72,8 @@ export function ViewResponses() {
     }
   });
 
-  // Request decryption (for Sepolia)
-  const { data: hash, writeContract, isPending, error: decryptError } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess: decryptionRequested } = useWaitForTransactionReceipt({ hash });
+  // Request decryption (for Sepolia) - keeping for future use
+  const { error: decryptError } = useWriteContract();
 
   // Check if current user is authorized (creator or respondent)
   const isCreator = surveyData && address && (surveyData[2] as string).toLowerCase() === address.toLowerCase();
@@ -194,15 +193,6 @@ export function ViewResponses() {
     }
   };
 
-  // Manual refresh function
-  const handleManualRefresh = async () => {
-    console.log('[ViewResponses] 🔄 Manual refresh triggered');
-    await refetchIsRevealed();
-    await refetchRevealedResponse();
-    await refetchEncrypted();
-    await refetchPending();
-    console.log('[ViewResponses] Refresh complete!');
-  };
 
   const containerStyle: React.CSSProperties = {
     background: 'white',
