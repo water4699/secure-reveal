@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt, useChainId } from 'wagmi';
+import { useAccount, useReadContract, useWriteContract, useChainId } from 'wagmi';
 import { ethers } from 'ethers';
 import { getContractAddress } from '../../config/contract';
 import { SURVEY_REVEAL_ABI } from '../../abi/SurveyReveal';
@@ -26,7 +26,7 @@ export function ViewResponses() {
   });
 
   // Check if response is revealed - with auto-refresh every 2 seconds
-  const { data: isRevealed, refetch: refetchIsRevealed } = useReadContract({
+  const { data: isRevealed } = useReadContract({
     address: contractAddress as `0x${string}`,
     abi: SURVEY_REVEAL_ABI,
     functionName: 'isResponseRevealed',
@@ -38,7 +38,7 @@ export function ViewResponses() {
   });
 
   // Get revealed response - with auto-refresh every 2 seconds
-  const { data: revealedResponse, refetch: refetchRevealedResponse } = useReadContract({
+  const { data: revealedResponse } = useReadContract({
     address: contractAddress as `0x${string}`,
     abi: SURVEY_REVEAL_ABI,
     functionName: 'getRevealedResponse',
@@ -50,7 +50,7 @@ export function ViewResponses() {
   });
 
   // Get encrypted response
-  const { data: encryptedResponse, refetch: refetchEncrypted } = useReadContract({
+  const { data: encryptedResponse } = useReadContract({
     address: contractAddress as `0x${string}`,
     abi: SURVEY_REVEAL_ABI,
     functionName: 'getEncryptedResponse',
@@ -61,7 +61,7 @@ export function ViewResponses() {
   });
 
   // Check if decryption is pending - with auto-refresh every 2 seconds
-  const { data: isDecryptionPending, refetch: refetchPending } = useReadContract({
+  const { data: isDecryptionPending } = useReadContract({
     address: contractAddress as `0x${string}`,
     abi: SURVEY_REVEAL_ABI,
     functionName: 'isDecryptionPending',
