@@ -43,6 +43,12 @@ contract SurveyReveal is SepoliaConfig {
     mapping(uint256 => address) private _requestToUser;
     mapping(uint256 => uint256) private _requestToSurvey;
 
+    // For aggregation statistics (homomorphic operations)
+    // Store encrypted sum for each question
+    mapping(uint256 => mapping(uint8 => euint8)) private _encryptedSums;
+    // Store respondent addresses for iteration
+    mapping(uint256 => address[]) private _respondents;
+
     uint256 private _surveyCount;
 
     // Events
@@ -117,6 +123,23 @@ contract SurveyReveal is SepoliaConfig {
 
         hasResponded[surveyId][msg.sender] = true;
         s.responseCount++;
+        
+        // Add respondent to list for statistics
+        _respondents[surveyId].push(msg.sender);
+        
+        // Update encrypted sums using homomorphic addition
+        for (uint256 i = 0; i < encAnswers.length; i++) {
+            euint8 answer = FHE.fromExternal(encAnswers[i], proofs[i]);
+            // Initialize sum if first response
+            if (s.responseCount == 1) {
+                _encryptedSums[surveyId][uint8(i)] = answer;
+                FHE.allowThis(_encryptedSums[surveyId][uint8(i)]);
+            } else {
+                // Homomorphic addition: sum = sum + answer
+                _encryptedSums[surveyId][uint8(i)] = FHE.add(_encryptedSums[surveyId][uint8(i)], answer);
+                FHE.allowThis(_encryptedSums[surveyId][uint8(i)]);
+            }
+        }
 
         emit ResponseSubmitted(surveyId, msg.sender, uint8(encAnswers.length));
     }
@@ -244,6 +267,34 @@ contract SurveyReveal is SepoliaConfig {
     /// @param respondent The respondent's address
     function isResponseRevealed(uint256 surveyId, address respondent) external view returns (bool) {
         return _revealedResponses[surveyId][respondent].respondent != address(0);
+    }
+
+    /// @notice Get all respondents for a survey (for statistics)
+    /// @param surveyId The survey ID
+    /// @return respondents Array of respondent addresses
+    function getRespondents(uint256 surveyId) external view returns (address[] memory) {
+        require(surveyId < _surveyCount, "Invalid survey");
+        return _respondents[surveyId];
+    }
+
+    /// @notice Get encrypted sum for a question (for calculating average)
+    /// @param surveyId The survey ID
+    /// @param questionIndex The question index (0-based)
+    /// @return sumHandle The encrypted sum as bytes32 handle
+    /// @dev This returns the encrypted sum, which can be decrypted to get the total
+    ///      Average = decrypted(sum) / responseCount
+    function getEncryptedSum(uint256 surveyId, uint8 questionIndex) 
+        external 
+        view 
+        returns (bytes32 sumHandle) 
+    {
+        require(surveyId < _surveyCount, "Invalid survey");
+        Survey storage s = _surveys[surveyId];
+        require(questionIndex < s.questionCount, "Invalid question index");
+        require(s.responseCount > 0, "No responses");
+        
+        euint8 sum = _encryptedSums[surveyId][questionIndex];
+        return FHE.toBytes32(sum);
     }
 }
 

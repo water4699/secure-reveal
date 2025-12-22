@@ -17,9 +17,7 @@ const localhost = defineChain({
   },
 });
 
-// Infura RPC URL
-const INFURA_API_KEY = 'b18fb7e6ca7045ac83c41157ab93f990';
-const SEPOLIA_RPC_URL = `https://sepolia.infura.io/v3/${INFURA_API_KEY}`;
+const SEPOLIA_RPC_URL = 'https://1rpc.io/sepolia';
 
 export const config = getDefaultConfig({
   appName: 'SecureReveal',
